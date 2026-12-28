@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fiestas de Huércal</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiestas Huércal">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--fondo:#fff;--texto:#1c1517;--rojo:#c4141d;--linea:#eadfe0;--menos:#77706f}
+@media(prefers-color-scheme:dark){:root{--fondo:#171112;--texto:#fbf5f5;--rojo:#e0303a;--linea:#3a2b2d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:-apple-system,system-ui,sans-serif;
+padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);
+min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:auto}
+header{text-align:center}
+h1{margin:0 0 8px;font:700 30px Georgia,serif;color:var(--rojo)}
+header p{margin:2px;font-size:20px}
+img{display:block;margin:16px auto;width:100%;flex:1 1 0;min-height:110px;object-fit:contain}
+.fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--linea);font-size:20px}
+.fila span{flex:1}
+button{width:60px;height:44px;border:0;border-radius:22px;font-size:26px;color:#fff;background:var(--rojo);touch-action:manipulation}
+button.menos{background:var(--menos)}
+button:disabled{opacity:.35}
+</style>
+</head>
+<body>
+<header>
+<h1 id="titulo">Fiestas de Huércal</h1>
+<p id="dias"></p><p id="semanas"></p><p id="meses"></p>
+</header>
+<img src="escudo.png" alt="Escudo de Huércal">
+<main id="contadores"></main>
+<script>
+// Fecha de las fiestas (año, mes, día)
+const ANO = 2027, MES = 4, DIA = 29;
+const NOMBRES = ['Vinillo', 'Cerveza/Tinto', 'Copa', 'Cachimba'];
+const $ = id => document.getElementById(id);
+
+function cuentaAtras() {
+  const h = new Date();
+  const hoy = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate());
+  const dias = Math.max(0, (Date.UTC(ANO, MES - 1, DIA) - hoy) / 86400000);
+  let meses = (ANO - h.getFullYear()) * 12 + (MES - 1 - h.getMonth());
+  if (DIA < h.getDate()) meses--;
+  const n = (v, uno, varios) => v + ' ' + (v === 1 ? uno : varios);
+  $('titulo').textContent = 'Fiestas de Huércal ' + ANO;
+  $('dias').textContent = n(dias, 'día', 'días');
+  $('semanas').textContent = n(Math.floor(dias / 7), 'semana', 'semanas');
+  $('meses').textContent = n(Math.max(0, meses), 'mes', 'meses');
+}
+
+NOMBRES.forEach((nombre, i) => {
+  const clave = 'counter' + (i + 1);
+  let valor = 0;
+  try { valor = parseInt(localStorage.getItem(clave)) || 0; } catch (e) {}
+  const fila = document.createElement('div');
+  fila.className = 'fila';
+  fila.innerHTML = '<span></span><button class="menos">−</button><button>+</button>';
+  const [texto, menos, mas] = fila.children;
+  menos.ariaLabel = 'Quitar ' + nombre;
+  mas.ariaLabel = 'Añadir ' + nombre;
+  const pintar = () => { texto.textContent = nombre + ': ' + valor; menos.disabled = valor === 0; };
+  const cambiar = d => {
+    valor = Math.max(0, valor + d);
+    try { localStorage.setItem(clave, valor); } catch (e) {}
+    pintar();
+  };
+  menos.onclick = () => cambiar(-1);
+  mas.onclick = () => cambiar(1);
+  pintar();
+  $('contadores').append(fila);
+});
+
+cuentaAtras();
+document.addEventListener('visibilitychange', cuentaAtras);
+setInterval(cuentaAtras, 60000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
