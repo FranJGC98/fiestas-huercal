@@ -18,12 +18,18 @@ min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:
 header{text-align:center}
 h1{margin:0 0 8px;font:700 30px Georgia,serif;color:var(--rojo)}
 header p{margin:2px;font-size:20px}
-img{display:block;margin:16px auto;width:100%;flex:1 1 0;min-height:110px;object-fit:contain}
+img{display:block;margin:16px auto;width:100%;height:24vh;min-height:110px;object-fit:contain}
 .fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--linea);font-size:20px}
 .fila span{flex:1}
 button{width:60px;height:44px;border:0;border-radius:22px;font-size:26px;color:#fff;background:var(--rojo);touch-action:manipulation}
 button.menos{background:var(--menos)}
 button:disabled{opacity:.35}
+input{width:100%;padding:12px;margin:6px 0;font-size:18px;border:1px solid var(--linea);border-radius:10px;background:transparent;color:inherit}
+button.ancho{width:100%;margin:8px 0;font-size:19px}
+button.enlace{width:auto;background:none;color:var(--rojo);font-size:16px}
+[hidden]{display:none!important}
+ol{padding-left:24px}li{padding:6px 0;font-size:18px}li small{display:block;opacity:.7}
+.aviso{text-align:center;min-height:1.2em}
 </style>
 </head>
 <body>
@@ -32,52 +38,20 @@ button:disabled{opacity:.35}
 <p id="dias"></p><p id="semanas"></p><p id="meses"></p>
 </header>
 <img src="escudo.png" alt="Escudo de Huércal">
+<p class="aviso" id="aviso" role="status"></p>
+<form id="acceso" hidden>
+<input id="usuario" placeholder="Usuario" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]+" title="Letras, números o _">
+<input id="clave" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password" required minlength="6">
+<button class="ancho" value="entrar">Entrar</button>
+<button class="ancho menos" value="registro">Crear cuenta</button>
+</form>
+<section id="app" hidden>
 <main id="contadores"></main>
-<script>
-// Fecha de las fiestas (año, mes, día)
-const ANO = 2027, MES = 4, DIA = 29;
-const NOMBRES = ['Vinillo', 'Cerveza/Tinto', 'Copa', 'Cachimba'];
-const $ = id => document.getElementById(id);
-
-function cuentaAtras() {
-  const h = new Date();
-  const hoy = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate());
-  const dias = Math.max(0, (Date.UTC(ANO, MES - 1, DIA) - hoy) / 86400000);
-  let meses = (ANO - h.getFullYear()) * 12 + (MES - 1 - h.getMonth());
-  if (DIA < h.getDate()) meses--;
-  const n = (v, uno, varios) => v + ' ' + (v === 1 ? uno : varios);
-  $('titulo').textContent = 'Fiestas de Huércal ' + ANO;
-  $('dias').textContent = n(dias, 'día', 'días');
-  $('semanas').textContent = n(Math.floor(dias / 7), 'semana', 'semanas');
-  $('meses').textContent = n(Math.max(0, meses), 'mes', 'meses');
-}
-
-NOMBRES.forEach((nombre, i) => {
-  const clave = 'counter' + (i + 1);
-  let valor = 0;
-  try { valor = parseInt(localStorage.getItem(clave)) || 0; } catch (e) {}
-  const fila = document.createElement('div');
-  fila.className = 'fila';
-  fila.innerHTML = '<span></span><button class="menos">−</button><button>+</button>';
-  const [texto, menos, mas] = fila.children;
-  menos.ariaLabel = 'Quitar ' + nombre;
-  mas.ariaLabel = 'Añadir ' + nombre;
-  const pintar = () => { texto.textContent = nombre + ': ' + valor; menos.disabled = valor === 0; };
-  const cambiar = d => {
-    valor = Math.max(0, valor + d);
-    try { localStorage.setItem(clave, valor); } catch (e) {}
-    pintar();
-  };
-  menos.onclick = () => cambiar(-1);
-  mas.onclick = () => cambiar(1);
-  pintar();
-  $('contadores').append(fila);
-});
-
-cuentaAtras();
-document.addEventListener('visibilitychange', cuentaAtras);
-setInterval(cuentaAtras, 60000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-</script>
+<button class="ancho" id="enviar">Enviar ✓</button>
+<h2>Ranking de bebidas</h2>
+<ol id="ranking"></ol>
+<button class="enlace" id="salir">Cerrar sesión</button>
+</section>
+<script type="module" src="app.js"></script>
 </body>
 </html>
