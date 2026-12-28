@@ -9,35 +9,44 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{color-scheme:light dark;--fondo:#fff;--texto:#1c1517;--rojo:#c4141d;--linea:#eadfe0;--menos:#77706f}
-@media(prefers-color-scheme:dark){:root{--fondo:#171112;--texto:#fbf5f5;--rojo:#e0303a;--linea:#3a2b2d}}
+:root{color-scheme:light dark;--fondo:#f3f6f3;--caja:#fff;--texto:#18241c;--verde:#14703c;--verde-t:#14703c;--rojo:#b81c24;--linea:#dde6df;--menos:#e4eae5}
+@media(prefers-color-scheme:dark){:root{--fondo:#101612;--caja:#19221c;--texto:#eef4ef;--verde-t:#6fce94;--rojo:#d0343c;--linea:#2c3a30;--menos:#2c3a30}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--texto);font-family:-apple-system,system-ui,sans-serif;
-padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);
-min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:auto}
-header{text-align:center}
-h1{margin:0 0 8px;font:700 30px Georgia,serif;color:var(--rojo)}
-header p{margin:2px;font-size:20px}
-img{display:block;margin:16px auto;width:100%;height:24vh;min-height:110px;object-fit:contain}
-.fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--linea);font-size:20px}
-.fila span{flex:1}
-button{width:60px;height:44px;border:0;border-radius:22px;font-size:26px;color:#fff;background:var(--rojo);touch-action:manipulation}
-button.menos{background:var(--menos)}
-button:disabled{opacity:.35}
-input{width:100%;padding:12px;margin:6px 0;font-size:18px;border:1px solid var(--linea);border-radius:10px;background:transparent;color:inherit}
-button.ancho{width:100%;margin:8px 0;font-size:19px}
-button.enlace{width:auto;background:none;color:var(--rojo);font-size:16px}
 [hidden]{display:none!important}
-ol{padding-left:24px}li{padding:6px 0;font-size:18px}li small{display:block;opacity:.7}
-.aviso{text-align:center;min-height:1.2em}
+body{margin:0 auto;max-width:480px;background:var(--fondo);color:var(--texto);font-family:-apple-system,system-ui,sans-serif;
+padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+.bandera{position:relative;aspect-ratio:3/2;width:78%;margin:0 auto;border-radius:12px;border:1px solid var(--linea);
+background:linear-gradient(90deg,#fff 0 30%,#c4141d 30% 40%,#14703c 40%)}
+.bandera img{position:absolute;left:35%;top:10%;height:80%;transform:translateX(-50%)}
+h1{text-align:center;margin:14px 0 12px;font:700 27px Georgia,serif;color:var(--verde-t)}
+.cuenta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cuenta p{margin:0;padding:12px 4px;text-align:center;font-weight:600;font-size:16px;background:var(--caja);border-radius:12px;border-bottom:4px solid var(--rojo)}
+.aviso{text-align:center;min-height:1.2em;font-weight:600}
+form,main,ol{background:var(--caja);border-radius:16px;padding:12px 16px}
+.fila{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:19px}
+.fila+.fila{border-top:1px solid var(--linea)}
+.fila span{flex:1}
+button{width:48px;height:48px;border:0;border-radius:14px;font:600 24px system-ui,sans-serif;color:#fff;background:var(--verde);touch-action:manipulation}
+button.menos{background:var(--menos);color:var(--texto)}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+button.ancho{width:100%;height:52px;margin:6px 0;font-size:19px}
+#enviar{background:var(--rojo);margin-top:12px}
+input{width:100%;padding:14px;margin:6px 0;font-size:18px;border:1px solid var(--linea);border-radius:12px;background:transparent;color:inherit}
+h2{margin:28px 0 10px;font:700 21px Georgia,serif;color:var(--verde-t)}
+ol{margin:0;padding-left:44px}
+li{padding:8px 0;font-size:18px;font-weight:600}
+li::marker{color:var(--rojo);font-weight:700}
+li small{display:block;font-weight:400;opacity:.75}
+button.enlace{display:block;width:auto;margin:16px auto 0;background:none;color:var(--verde-t);font-size:16px;text-decoration:underline}
 </style>
 </head>
 <body>
 <header>
+<div class="bandera"><img src="escudo.png" alt="Escudo de Huércal sobre la bandera"></div>
 <h1 id="titulo">Fiestas de Huércal</h1>
-<p id="dias"></p><p id="semanas"></p><p id="meses"></p>
+<div class="cuenta"><p id="dias"></p><p id="semanas"></p><p id="meses"></p></div>
 </header>
-<img src="escudo.png" alt="Escudo de Huércal">
 <p class="aviso" id="aviso" role="status"></p>
 <form id="acceso" hidden>
 <input id="usuario" placeholder="Usuario" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="15" pattern="[A-Za-z0-9_]+" title="Letras, números o _">
